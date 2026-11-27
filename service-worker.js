@@ -1,0 +1,290 @@
+"use strict";
+
+// キャッシュ対象を同じURLで更新したら、この値を必ず更新する。
+var SCOPE = self.registration.scope;
+var CACHE_VERSION = "seeen-v04-preview-1b12af2464f6ecde9ecc7b13:" + SCOPE;
+var V03_SCOPE = "https://041231horiko-cyber.github.io/SEEEN_AUDIO_PLAYER/SEEEN_AUDIO_PLAYER/";
+var APP_ASSETS = [
+  "./",
+  "./index.html",
+  "./style.css",
+  "./knock-sync.js",
+  "./melody-sync.js",
+  "./player.js",
+  "./particle-field.js",
+  "./field.js",
+  "./BarlowCondensed-SemiBold.ttf",
+  "./manifest.json",
+  "./icons/apple-touch-icon.png",
+  "./icons/icon-180.png",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./knock-data/bright-wide.json",
+  "./knock-data/bright-narrow.json",
+  "./knock-data/dark-wide.json",
+  "./knock-data/dark-narrow.json",
+  "./melody-data/step04-rms.json"
+];
+var AUDIO_ASSETS = [
+  "./audio/ui-switch.wav",
+  "./audio/bright_wide_loop_125s_test.m4a",
+  "./audio/bright_narrow_loop_125s_test.m4a",
+  "./audio/dark_wide_loop_125s_test.m4a",
+  "./audio/dark_narrow_loop_125s_test.m4a"
+];
+var ALL_ASSETS = APP_ASSETS.concat(AUDIO_ASSETS);
+var ASSET_URLS = new Set(ALL_ASSETS.map(function (asset) { return new URL(asset, SCOPE).href; }));
+var AUDIO_URLS = new Set(AUDIO_ASSETS.map(function (asset) { return new URL(asset, SCOPE).href; }));
+
+// Generated for this immutable release. Reject CDN responses from another release.
+var RELEASE_SHA256 = {"./": "bdb6b6000b8c29f4a5d3463cf4b3fad7c6c33e84ee69ec0ee36c8c535fbb25e4", "./index.html": "bdb6b6000b8c29f4a5d3463cf4b3fad7c6c33e84ee69ec0ee36c8c535fbb25e4", "./style.css": "45a3e8bc263936a8e19ad5a7f8e34e9314f810a4cf517ee9dd744dbc6fc5ebfd", "./knock-sync.js": "159f8f2891935f9c160dc1080cd017f7ca97b3af0d8a0df9c8a261b938c5ba17", "./melody-sync.js": "1324c932394325f56c4216e6eb5d8b1810efb57b5ee7d3b084e1e5bd6716096b", "./player.js": "aac20dff4112d35e8358603ed6c372db3b842aa7e4a845da7cfeb8f9607b3866", "./particle-field.js": "0e55c543f7d933c36c8fe448e1dc70eb317e5e955095697bf278fe3c2f0e02e1", "./field.js": "36b2c552f63bf3151e59a4b86be95995328ff39233a22a31d7bef0dada87e1f1", "./BarlowCondensed-SemiBold.ttf": "7b619d14bc2327509a9ef32b0890f709626f7ecc9ff61191c2a4314c5499d2d9", "./manifest.json": "59b438f8014e5a6b5c3fd68910d2c06b7c46a748517cfce8dd0dbc8038c1a945", "./icons/apple-touch-icon.png": "7cc172545ec6119821a06bd662f4ab595fba73d5b7a0f109e63ecfa8102ca4ca", "./icons/icon-180.png": "7cc172545ec6119821a06bd662f4ab595fba73d5b7a0f109e63ecfa8102ca4ca", "./icons/icon-192.png": "043e9249b445b869bbe720fecb26425aa638229cc52fbe6d3fb444c47ebaadec", "./icons/icon-512.png": "420248f00758e286438455e9e2903330defc2d4f0365f7d045714d5e05ea5f92", "./knock-data/bright-wide.json": "80278542955abbdfae0d0fdfd34305c4fc56d1707ea379f7993670966faf8a6f", "./knock-data/bright-narrow.json": "2e9b154a1bb82bd4d16d77962b6a3cee2c2e7db73f59eae914c42126bc87886b", "./knock-data/dark-wide.json": "57bc33d01234c7af55a515e6855edefa6f99239d14cb0a753d8081fe9b3cf344", "./knock-data/dark-narrow.json": "defb658ffb3a4ebc0ceb3dfa9ebf43be6d7299af39ac1fc4c2273f21fcacb905", "./melody-data/step04-rms.json": "15a8a83ed59fa8c44d9ae9b922134d704da944694c0d88aecdd9d07460968b31", "./audio/ui-switch.wav": "1817839350c8c39bb2dbdfeeaff261f0c872738386cd02206631d062e9f60470", "./audio/bright_wide_loop_125s_test.m4a": "f822436fa4d30a09d4bd709414417ca32198c9df6830aafd10738d8ab4f59f93", "./audio/bright_narrow_loop_125s_test.m4a": "32b1841acfe67ab8871897f94a65f728c8b937767d2c3ec76b369847a3eb767f", "./audio/dark_wide_loop_125s_test.m4a": "9eb9c3046f0789f428e7cc330100b64692978958844cd8c0f85a272e348a09ad", "./audio/dark_narrow_loop_125s_test.m4a": "1c36a99b3cd5a2945fa184eb90806241b20dae1b4878c23127f19677a9f6a7fe"};
+async function releaseResponse(response, url) {
+  var key = new URL(url, SCOPE);
+  key.search = "";
+  key.hash = "";
+  var expected = key.href.startsWith(SCOPE) && RELEASE_SHA256["./" + key.href.slice(SCOPE.length)];
+  if (response.status !== 200 || !expected) throw new Error("Missing release asset: " + key.pathname);
+  var bytes = await response.clone().arrayBuffer();
+  var hash = await self.crypto.subtle.digest("SHA-256", bytes);
+  var actual = Array.from(new Uint8Array(hash), function (byte) {
+    return byte.toString(16).padStart(2, "0");
+  }).join("");
+  if (actual !== expected) throw new Error("Release asset mismatch: " + key.pathname);
+  return response;
+}
+
+function mediaResponse(response, url) {
+  var type = new URL(url, SCOPE).pathname.endsWith(".m4a") ? "audio/mp4" : "audio/wav";
+  if (response.headers.get("Content-Type") === type) return response;
+  var headers = new Headers(response.headers);
+  headers.set("Content-Type", type);
+  if (headers.has("Content-Encoding")) {
+    headers.delete("Content-Encoding");
+    headers.delete("Content-Length");
+  }
+  return new Response(response.body, {status: response.status, statusText: response.statusText, headers: headers});
+}
+
+async function cacheAsset(cache, asset) {
+  var response = await fetch(asset, { cache: "reload" });
+  if (response.status !== 200) {
+    throw new Error("Failed to cache " + asset + ": " + response.status);
+  }
+  var url = new URL(asset, SCOPE).href;
+  await releaseResponse(response, url);
+  await cache.put(url, AUDIO_URLS.has(url) ? mediaResponse(response, url) : response);
+}
+
+async function cacheAllAssets() {
+  var cache = await caches.open(CACHE_VERSION);
+  for (var index = 0; index < ALL_ASSETS.length; index += 1) {
+    var asset = ALL_ASSETS[index];
+    var stored = await cache.match(new URL(asset, SCOPE).href);
+    // Retrying a partial install or a repair does not replace working entries.
+    if (!stored || stored.status !== 200) await cacheAsset(cache, asset);
+  }
+  return verifyOfflineCache();
+}
+
+async function verifyOfflineCache() {
+  var cache = await caches.open(CACHE_VERSION);
+  var missing = [];
+
+  for (var index = 0; index < ALL_ASSETS.length; index += 1) {
+    var response = await cache.match(new URL(ALL_ASSETS[index], SCOPE).href);
+    if (!response || response.status !== 200) {
+      missing.push(ALL_ASSETS[index]);
+    }
+  }
+
+  return {
+    ready: missing.length === 0,
+    missing: missing,
+    switchCueCached: missing.indexOf("./audio/ui-switch.wav") === -1,
+    cacheName: CACHE_VERSION
+  };
+}
+
+self.addEventListener("install", function (event) {
+  if (SCOPE.startsWith(V03_SCOPE)) {
+    event.waitUntil(Promise.reject(new Error("V04 needs a separate origin or sibling scope")));
+    return;
+  }
+  event.waitUntil(
+    cacheAllAssets().then(function (result) {
+      if (!result.ready) {
+        throw new Error("Offline cache verification failed");
+      }
+      // Keep the old worker with its open pages until they close.
+    })
+  );
+});
+
+self.addEventListener("activate", function (event) {
+  // 旧キャッシュは自動削除しない。更新時に再生中の音源を消さないための方針。
+  event.waitUntil(self.clients.claim());
+});
+
+function fullAudioRequest(request) {
+  return new Request(request.url, {
+    method: "GET",
+    headers: new Headers(),
+    mode: "same-origin",
+    credentials: request.credentials,
+    cache: "no-store",
+    redirect: "follow"
+  });
+}
+
+async function getFullAudioResponse(request) {
+  var cache = await caches.open(CACHE_VERSION);
+  var cacheKey = fullAudioRequest(request);
+  var cached = await cache.match(cacheKey, { ignoreSearch: true });
+  if (cached && cached.status === 200) {
+    return cached;
+  }
+
+  var response = await fetch(cacheKey);
+  if (response.status !== 200) {
+    throw new Error("Audio fetch failed: " + response.status);
+  }
+  await releaseResponse(response, cacheKey.url);
+  return mediaResponse(response, cacheKey.url);
+}
+
+function rangeNotSatisfiable(size) {
+  return new Response(null, {
+    status: 416,
+    statusText: "Range Not Satisfiable",
+    headers: { "Content-Range": "bytes */" + size }
+  });
+}
+
+async function createRangeResponse(response, rangeHeader) {
+  // Keep the media as a Blob, not a full JS heap buffer plus a copied slice.
+  var blob = await response.blob();
+  var size = blob.size;
+  var match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader || "");
+
+  if (!match || (!match[1] && !match[2])) {
+    return rangeNotSatisfiable(size);
+  }
+
+  var start;
+  var end;
+
+  if (match[1] === "" && match[2] !== "") {
+    var suffixLength = Number(match[2]);
+    if (!Number.isFinite(suffixLength) || suffixLength <= 0) {
+      return rangeNotSatisfiable(size);
+    }
+    start = Math.max(size - suffixLength, 0);
+    end = size - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] === "" ? size - 1 : Number(match[2]);
+  }
+
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= size || end < start) {
+    return rangeNotSatisfiable(size);
+  }
+
+  end = Math.min(end, size - 1);
+  var headers = new Headers(response.headers);
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Content-Range", "bytes " + start + "-" + end + "/" + size);
+  headers.set("Content-Length", String(end - start + 1));
+  headers.delete("Content-Encoding");
+
+  return new Response(blob.slice(start, end + 1), {
+    status: 206,
+    statusText: "Partial Content",
+    headers: headers
+  });
+}
+
+async function handleAudioRequest(request) {
+  try {
+    var response = await getFullAudioResponse(request);
+    var rangeHeader = request.headers.get("Range");
+    if (rangeHeader) {
+      return await createRangeResponse(response, rangeHeader);
+    }
+    return response;
+  } catch (error) {
+    return new Response("Audio is unavailable. Reconnect and retry offline storage.", {
+      status: 503,
+      statusText: "Audio Unavailable",
+      headers: { "Content-Type": "text/plain; charset=utf-8" }
+    });
+  }
+}
+
+async function cacheFirst(request) {
+  var currentCache = await caches.open(CACHE_VERSION);
+  var cached = await currentCache.match(request, { ignoreSearch: true });
+  if (cached) {
+    return cached;
+  }
+
+  return fetch(request).then(function (response) { return releaseResponse(response, request.url); });
+}
+
+self.addEventListener("fetch", function (event) {
+  if (event.request.method !== "GET") {
+    return;
+  }
+
+  var url = new URL(event.request.url);
+  url.search = "";
+  url.hash = "";
+
+  if (AUDIO_URLS.has(url.href)) {
+    event.respondWith(handleAudioRequest(event.request));
+    return;
+  }
+
+  if (event.request.mode === "navigate" && (url.href === SCOPE || url.href === new URL("index.html", SCOPE).href)) {
+    event.respondWith(
+      caches.open(CACHE_VERSION).then(function (cache) {
+        return cache.match(new URL("index.html", SCOPE).href);
+      }).then(function (cached) {
+        return cached || fetch(event.request).then(function (response) {
+          return releaseResponse(response, event.request.url);
+        });
+      })
+    );
+    return;
+  }
+
+  if (ASSET_URLS.has(url.href)) event.respondWith(cacheFirst(event.request));
+});
+
+self.addEventListener("message", function (event) {
+  if (!event.data || !event.data.type || !event.ports || !event.ports[0]) {
+    return;
+  }
+
+  var replyPort = event.ports[0];
+  var work;
+
+  if (event.data.type === "CHECK_OFFLINE_STATUS") {
+    work = verifyOfflineCache();
+  } else if (event.data.type === "CACHE_ALL_ASSETS") {
+    work = cacheAllAssets();
+  } else {
+    return;
+  }
+
+  event.waitUntil(
+    work.then(function (result) {
+      replyPort.postMessage(result);
+    }).catch(function (error) {
+      replyPort.postMessage({
+        ready: false,
+        missing: ALL_ASSETS,
+        error: error && error.message ? error.message : "Unknown cache error"
+      });
+    })
+  );
+});
