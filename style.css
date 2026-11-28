@@ -83,7 +83,7 @@ footer > div[data-indicator="yes"] i { background:var(--yes); }
 footer > div[data-indicator="no"] i { background:var(--no); }
 #offline-status { min-width:0; min-height:0; padding:0; border:0; background:none; color:inherit; opacity:1; letter-spacing:inherit; }
 #offline-status:enabled { min-width:0; min-height:17px; text-decoration:underline; }
-#error-message { position:absolute; left:0; right:0; bottom:0; z-index:1; padding:4px; background:var(--background); font:500 13px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif; margin:0; }
+#error-message { position:absolute; left:0; right:0; bottom:0; z-index:1; pointer-events:none; padding:4px; background:var(--background); font:500 13px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif; margin:0; }
 .sr { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
 @media(prefers-reduced-motion:reduce){ * { transition:none!important; } }
 

@@ -9,7 +9,7 @@
   var cueOperation = 0;
   var announcedCueOperation = 0;
   var V03_SCOPE = "https://041231horiko-cyber.github.io/SEEEN_AUDIO_PLAYER/SEEEN_AUDIO_PLAYER/";
-  var OFFLINE_CACHE_PREFIX = "seeen-v04-preview-0ccf5a1a2845c7c8ae0f9465:";
+  var OFFLINE_CACHE_PREFIX = "seeen-v04-preview-de1d5e2656b9cf0a694ff6cd:";
 
   var TRACKS = {
     "bright-wide": {
